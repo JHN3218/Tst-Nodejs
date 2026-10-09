@@ -112,7 +112,7 @@ for(let l=1;l<=17;l++) {
 // l=17
 ttl=1000 //l==17?1000:00
 point=5e4 //
-ports=189
+ports=190
 // clog(l,ttl)
 for(let i=l-1;i>0;i--){
   up=i>tbl.length?
@@ -135,7 +135,7 @@ for(let i=1;i<l;i++){
   clog(i+1,down,ttl)
 }
 }
-/*/
+//*/
 
 // Example usage:
 // const text = [
@@ -151,4 +151,9 @@ for(let i=1;i<l;i++){
 
 // midpointCircle(0,0,20)
 
-clog(DiagLcube(4,1))
+// clog(DiagLcube(4,1))
+
+[a,b]=[4,8]
+loop(10,_=>{
+  clog()
+})
