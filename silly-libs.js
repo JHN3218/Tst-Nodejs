@@ -5,7 +5,7 @@ function dlog(exprVal, ...y) {
   if (y.length && typeof y[0] === 'function')
     y[0](...output) && clog(...output);
   else {
-    y[0] && output.unshift(y[0]);
+    y[0] && output.splice(1,0,y[0]);
     clog(...output);
   }
 
@@ -244,7 +244,28 @@ function is(...x) {
     Any: (...y) => x.some((v) => y.includes(v)),
     All: (...y) => x.every((v) => y.includes(v)),
     Between: (lo, hi) => x.every((v) => lo < v && v < hi),
+      // x.every(v =>
+      /*  { let D=hi-lo
+          ,l=Math.abs(v-lo)
+          ,h=Math.abs(v-hi)
+          ,k=Math.abs(l-h)
+          ,c=D-k
+          ,R=Math.ceil(c/(D+1))
+          return dlog(R,l,h,k,c)
+        }),
+      //*/    
+      // Math.ceil((hi-lo - Math.abs(Math.abs(v-lo) - Math.abs(v-hi)))/(hi-lo+1))),
     inRange: (lo, hi) => x.every((v) => lo <= v && v <= hi),
+      // x.every(v =>
+      /*  { let D=hi-lo
+          ,l=Math.abs(v-lo)
+          ,h=Math.abs(v-hi)
+          ,k=l+h
+          ,R=Math.floor((D+1)/(k+1))
+          return dlog(R,l,h,k)
+        }),
+        //*/
+      // Math.floor((hi-lo+1)/(Math.abs(v-lo) + Math.abs(v-hi) + 1))),
     Undefined: () => x.every((v) => typeof v === "undefined"),
     Nøl: () => x.every((v) => !v || !v.length),
     Boolean: () => x.every((v) => typeof v === "boolean"),

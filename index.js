@@ -153,7 +153,11 @@ for(let i=1;i<l;i++){
 
 // clog(DiagLcube(4,1))
 
-[a,b]=[4,8]
-loop(10,_=>{
-  clog()
+[a,b]=[4,7]
+clog('i','hi:'+a,'lo:'+b,'D:'+(b-a))
+loop(10,i=>{
+  clog(i
+      ,is(i).Between(a,b)
+      ,is(i).inRange(a,b)
+  )
 })
