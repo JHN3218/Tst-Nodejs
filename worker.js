@@ -1,16 +1,15 @@
-onmessage = function(event) {
-  const { code, args } = event.data;
-  
+const { parentPort } = require('worker_threads');
+
+parentPort.on('message', (data) => {
+  const { code, args } = data;
   try {
-    // COMBINED VERIFIER & EVALUATOR
-    // The constructor parses (verifies) and the call executes (evaluates)
     const fn = new Function(...args, code);
     const result = fn(...args);
-    
-    postMessage({ success: true, result });
+    parentPort.postMessage({ success: true, result });
   } catch (e) {
-    // This catch block now handles both SyntaxErrors and RuntimeErrors
     const errorType = e instanceof SyntaxError ? 'Syntax Error' : 'Runtime Error';
-    postMessage({ success: false, error: `${errorType}: ${e.message}` });
+    parentPort.postMessage({ success: false, error: `${errorType}: ${e.message}` });
   }
-};
+});
+
+module.exports = {}; // Export empty to mark as module
