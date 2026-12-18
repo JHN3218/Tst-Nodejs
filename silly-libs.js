@@ -351,55 +351,6 @@ function midpointCircle(cx, cy, radius, color = 'black') {
   }
 }
 
-const SecurityPolicy = {
-  forbiddenKeywords: ['window', 'document', 'fetch', 'XMLHttpRequest', 'localStorage'],
-};
-
-const CodePipeline = {
-  // VALIDATOR: First line of defense
-  validate(code) {
-    const foundForbidden = SecurityPolicy.forbiddenKeywords.filter(word => 
-      code.includes(word)
-    );
-
-    if (foundForbidden.length > 0) {
-      return { 
-        success: false, 
-        error: `Security Violation: Forbidden terms found (${foundForbidden.join(', ')})` 
-      };
-    }
-    return { success: true };
-  },
-
-  // ISOLATED PROCESSOR: Combines Verification and Evaluation in the worker
-  async runIsolated(code, args = []) {
-    return new Promise((resolve) => {
-      const worker = new Worker('worker.js');
-      worker.postMessage({ code, args });
-
-      worker.onmessage = (event) => {
-        resolve(event.data);
-        worker.terminate();
-      };
-
-      worker.onerror = (err) => {
-        resolve({ success: false, error: `Worker Crash: ${err.message}` });
-        worker.terminate();
-      };
-    });
-  },
-
-  // ORCHESTRATOR
-  async process(code, args = []) {
-    // Step 1: Validate first (Fastest check)
-    const validation = this.validate(code);
-    if (!validation.success) return validation;
-
-    // Step 2: Verify & Evaluate inside the worker
-    return await this.runIsolated(code, args);
-  }
-};
-
 module.exports = {
   ø, clog,
   dlog, testCheck,
