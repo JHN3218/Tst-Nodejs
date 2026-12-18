@@ -162,7 +162,7 @@ loop(10,i=>{
   )
 })
 
-/* CodePipeline test scenarios
+/*/ CodePipeline test scenarios
 (async () => {
   // Case A: Caught by Validator (Security)
   console.log("Test A:", await CodePipeline.process("fetch('url')"));
@@ -176,4 +176,4 @@ loop(10,i=>{
   // Case D: Success
   console.log("Test D:", await CodePipeline.process("return a * 2", [10]));
 })();
-/*/
+//*/
