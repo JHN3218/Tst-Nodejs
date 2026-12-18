@@ -161,18 +161,46 @@ loop(10,i=>{
   )
 })
 
-/*/ CodePipeline test scenarios
-(async () => {
-  // Case A: Caught by Validator (Security)
-  console.log("Test A:", await CodePipeline.process("fetch('url')"));
-  
-  // Case B: Caught by Worker's Verifier (Syntax)
-  console.log("Test B:", await CodePipeline.process("const a = ;"));
-  
-  // Case C: Caught by Worker's Evaluator (Runtime)
-  console.log("Test C:", await CodePipeline.process("return x + 1"));
-  
-  // Case D: Success
-  console.log("Test D:", await CodePipeline.process("return a * 2", [10]));
-})();
+//*/ CodePipeline test scenarios
+const CodePipeline = require('./pipeline');
+
+async function runTests() {
+  const tests = [
+    { 
+      name: "Valid Math", 
+      code: "return a + b", 
+      args: [5, 10], 
+      expected: "Success" 
+    },
+    { 
+      name: "Security Risk", 
+      code: "console.log(process.env)", 
+      args: [], 
+      expected: "Security Violation" 
+    },
+    { 
+      name: "Syntax Error", 
+      code: "if(true) { ", 
+      args: [], 
+      expected: "Syntax Error" 
+    },
+    { 
+      name: "Runtime Error", 
+      code: "return nonExistentVar * 2", 
+      args: [], 
+      expected: "Runtime Error" 
+    },
+  ];
+
+  console.log("--- Starting Secure Code Pipeline Tests ---\n");
+
+  for (const test of tests) {
+    const result = await CodePipeline.process(test.code, test.args);
+    console.log(`Test: ${test.name}`);
+    console.log(`Result:`, result);
+    console.log('-------------------------------------------');
+  }
+}
+
+runTests().catch(console.error);
 //*/
