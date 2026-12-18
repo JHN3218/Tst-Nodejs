@@ -351,6 +351,61 @@ function midpointCircle(cx, cy, radius, color = 'black') {
   }
 }
 
+const SecurityPolicy = {
+  forbiddenKeywords: ['window', 'document', 'fetch', 'XMLHttpRequest', 'localStorage'],
+};
+
+const CodePipeline = {
+  // 1. VERIFIER: Checks if the JS engine can even read the string
+  verify(code) {
+    try {
+      new Function(code);
+      return { success: true };
+    } catch (e) {
+      return { success: false, error: `Syntax Error: ${e.message}` };
+    }
+  },
+
+  // 2. VALIDATOR: Checks if the code obeys our security/business rules
+  validate(code) {
+    const foundForbidden = SecurityPolicy.forbiddenKeywords.filter(word => 
+      code.includes(word)
+    );
+
+    if (foundForbidden.length > 0) {
+      return { 
+        success: false, 
+        error: `Security Violation: Forbidden terms found (${foundForbidden.join(', ')})` 
+      };
+    }
+    return { success: true };
+  },
+
+  // 3. EVALUATOR: Actually runs the code and returns the result
+  evaluate(code, args = []) {
+    try {
+      const fn = new Function(...args, code);
+      return { success: true, result: fn(...args) };
+    } catch (e) {
+      return { success: false, error: `Runtime Error: ${e.message}` };
+    }
+  },
+
+  // The Orchestrator: Runs the pipeline in order
+  process(code, args = []) {
+    // Step 1: Verify
+    const verification = this.verify(code);
+    if (!verification.success) return verification;
+
+    // Step 2: Validate
+    const validation = this.validate(code);
+    if (!validation.success) return validation;
+
+    // Step 3: Evaluate
+    return this.evaluate(code, args);
+  }
+};
+
 module.exports = {
   ø, clog,
   dlog, testCheck,
