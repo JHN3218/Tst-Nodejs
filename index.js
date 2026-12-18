@@ -163,19 +163,17 @@ loop(10,i=>{
 })
 
 /* CodePipeline test scenarios
-// SCENARIO A: Syntax Error (Verifier catches this)
-console.log("Test A:", CodePipeline.process("const a = ;")); 
-// { success: false, error: 'Syntax Error: Unexpected token ;' }
-
-// SCENARIO B: Security Risk (Validator catches this)
-console.log("Test B:", CodePipeline.process("fetch('https://evil.com')")); 
-// { success: false, error: 'Security Violation: Forbidden terms found (fetch)' }
-
-// SCENARIO C: Runtime Error (Evaluator catches this)
-console.log("Test C:", CodePipeline.process("return x + 1")); 
-// { success: false, error: 'Runtime Error: x is not defined' }
-
-// SCENARIO D: Success
-console.log("Test D:", CodePipeline.process("return a * 2", [10])); 
-// { success: true, result: 20 }
+(async () => {
+  // Case A: Caught by Validator (Security)
+  console.log("Test A:", await CodePipeline.process("fetch('url')"));
+  
+  // Case B: Caught by Worker's Verifier (Syntax)
+  console.log("Test B:", await CodePipeline.process("const a = ;"));
+  
+  // Case C: Caught by Worker's Evaluator (Runtime)
+  console.log("Test C:", await CodePipeline.process("return x + 1"));
+  
+  // Case D: Success
+  console.log("Test D:", await CodePipeline.process("return a * 2", [10]));
+})();
 /*/
