@@ -356,17 +356,7 @@ const SecurityPolicy = {
 };
 
 const CodePipeline = {
-  // 1. VERIFIER: Checks if the JS engine can even read the string
-  verify(code) {
-    try {
-      new Function(code);
-      return { success: true };
-    } catch (e) {
-      return { success: false, error: `Syntax Error: ${e.message}` };
-    }
-  },
-
-  // 2. VALIDATOR: Checks if the code obeys our security/business rules
+  // VALIDATOR: First line of defense
   validate(code) {
     const foundForbidden = SecurityPolicy.forbiddenKeywords.filter(word => 
       code.includes(word)
@@ -381,28 +371,32 @@ const CodePipeline = {
     return { success: true };
   },
 
-  // 3. EVALUATOR: Actually runs the code and returns the result
-  evaluate(code, args = []) {
-    try {
-      const fn = new Function(...args, code);
-      return { success: true, result: fn(...args) };
-    } catch (e) {
-      return { success: false, error: `Runtime Error: ${e.message}` };
-    }
+  // ISOLATED PROCESSOR: Combines Verification and Evaluation in the worker
+  async runIsolated(code, args = []) {
+    return new Promise((resolve) => {
+      const worker = new Worker('worker.js');
+      worker.postMessage({ code, args });
+
+      worker.onmessage = (event) => {
+        resolve(event.data);
+        worker.terminate();
+      };
+
+      worker.onerror = (err) => {
+        resolve({ success: false, error: `Worker Crash: ${err.message}` });
+        worker.terminate();
+      };
+    });
   },
 
-  // The Orchestrator: Runs the pipeline in order
-  process(code, args = []) {
-    // Step 1: Verify
-    const verification = this.verify(code);
-    if (!verification.success) return verification;
-
-    // Step 2: Validate
+  // ORCHESTRATOR
+  async process(code, args = []) {
+    // Step 1: Validate first (Fastest check)
     const validation = this.validate(code);
     if (!validation.success) return validation;
 
-    // Step 3: Evaluate
-    return this.evaluate(code, args);
+    // Step 2: Verify & Evaluate inside the worker
+    return await this.runIsolated(code, args);
   }
 };
 
