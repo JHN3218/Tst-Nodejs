@@ -69,15 +69,14 @@ create 2 proofs for the equation by modifying each sides (LHS & RHS):
 
 // tst(.5)
 
-/*
+/*/
 clog(
   Σ(loop(10,(i,r)=>(r.push(i+1),r),[]),[1]),
   ΣSeq(10)
 )
-*/
+//*/
 
-// statistics testing
-/*/
+/*/ statistics testing
 const
 a_x = [1,2,3,4,5,6,7],
 a_y = [1,4,22,151,1050,7350,51494],
@@ -91,7 +90,7 @@ clog(transposeData([a_x,a_y,a_z]))
 // clog(regression.polynomial(a_xy,{order:3, precision:0}))
 // clog(regression.polynomial(dlog(a_xy.splice(0,4)),{order:3, precision:0}))//clog(mean(a_x,a_y))
 // clog(meanProduct(a_xy))
-/*/
+//*/
 
 /*/
 a_xy=loop(20+1,(i,r)=>r.push([i,π_adjust(i)]),[])
@@ -101,10 +100,10 @@ loop(20+1,i=>{
   clog(...y,a_xy[i][1])
   clog(y[1]/a_xy[i][1])
 })
-/*/
+//*/
 // clog(π_ish(17))
 
-/*
+/*/
 cex=false
 tbl=([5,5,7,10,15,20]).map(v=>(100-v)/100)
 clog(tbl)
